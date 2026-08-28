@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Canopy — Nursery Operations & CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --soil-ink:#1B2A1E;
+    --canopy:#2C5233;
+    --canopy-deep:#1E3A23;
+    --sprout:#9ED14E;
+    --sprout-soft:#E7F3D6;
+    --field:#F6F7F0;
+    --card:#FFFFFF;
+    --loam:#8A6B4A;
+    --amber:#D99A3A;
+    --clay:#C15B3E;
+    --mist:#7C9284;
+    --line:#E1E6D9;
+
+    --display: 'Fraunces', serif;
+    --body: 'Manrope', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--field);color:var(--soil-ink);font-family:var(--body);}
+  body{
+    display:flex; justify-content:center;
+    -webkit-font-smoothing:antialiased;
+  }
+  .device{
+    width:100%; max-width:430px; min-height:100vh;
+    background:var(--field);
+    position:relative;
+    display:flex; flex-direction:column;
+    overflow-x:hidden;
+  }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    background:var(--canopy);
+    color:#fff;
+    padding:16px 18px 14px;
+    position:sticky; top:0; z-index:40;
+    border-radius:0 0 20px 20px;
+    box-shadow:0 6px 18px rgba(30,58,35,0.18);
+  }
+  .topbar-row{display:flex; align-items:center; justify-content:space-between;}
+  .brand{display:flex; align-items:center; gap:8px;}
+  .brand-mark{
+    width:30px;height:30px;border-radius:9px;
+    background:var(--sprout);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--canopy-deep); font-family:var(--display); font-weight:700; font-size:16px;
+  }
+  .brand-name{font-family:var(--display); font-weight:600; font-size:19px; letter-spacing:0.2px;}
+  .brand-sub{font-size:10.5px; color:rgba(255,255,255,0.65); font-family:var(--mono); letter-spacing:0.5px; text-transform:uppercase; margin-top:1px;}
+  .bell{
+    width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,0.12);
+    display:flex;align-items:center;justify-content:center; position:relative;
+  }
+  .bell::after{content:'';position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--amber); border:1.5px solid var(--canopy);}
+
+  .company-switch{
+    display:flex; gap:6px; margin-top:14px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;
+  }
+  .company-switch::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; padding:7px 14px; border-radius:100px; font-size:12.5px; font-weight:600;
+    background:rgba(255,255,255,0.10); color:rgba(255,255,255,0.75); white-space:nowrap;
+    border:1px solid rgba(255,255,255,0.14);
+  }
+  .chip.active{background:var(--sprout); color:var(--canopy-deep); border-color:var(--sprout);}
+
+  /* ---------- Screens ---------- */
+  .screen{display:none; padding:18px 16px 100px; animation:fade .25s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .section-title{
+    font-family:var(--display); font-size:15px; font-weight:600; color:var(--canopy-deep);
+    display:flex; align-items:center; justify-content:space-between; margin:22px 0 12px;
+  }
+  .section-title span.eyebrow{
+    font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--mist); font-weight:500;
+  }
+  .see-all{font-size:12px; color:var(--canopy); font-weight:700; font-family:var(--body);}
+
+  /* KPI cards */
+  .kpi-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
+  .kpi-card{
+    background:var(--card); border-radius:16px; padding:14px 14px 12px;
+    border:1px solid var(--line); position:relative; overflow:hidden;
+  }
+  .kpi-card::before{
+    content:''; position:absolute; right:-18px; top:-18px; width:60px; height:60px; border-radius:50%;
+    background:var(--sprout-soft);
+  }
+  .kpi-label{font-size:11px; color:var(--mist); font-weight:600; text-transform:uppercase; letter-spacing:0.4px; position:relative;}
+  .kpi-value{font-family:var(--display); font-size:26px; font-weight:600; color:var(--canopy-deep); margin-top:4px; position:relative;}
+  .kpi-delta{font-size:11.5px; margin-top:3px; font-weight:600; position:relative;}
+  .kpi-delta.up{color:#4C8B3B;}
+  .kpi-delta.warn{color:var(--clay);}
+
+  /* Alerts */
+  .alert-card{
+    display:flex; gap:11px; align-items:flex-start; background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:12px 13px; margin-bottom:9px;
+  }
+  .alert-dot{width:8px;height:8px;border-radius:50%; margin-top:5px; flex:0 0 auto;}
+  .alert-dot.amber{background:var(--amber);}
+  .alert-dot.clay{background:var(--clay);}
+  .alert-dot.green{background:var(--sprout);}
+  .alert-body b{font-size:13px; display:block; font-weight:700;}
+  .alert-body p{margin:2px 0 0; font-size:12px; color:var(--mist); line-height:1.4;}
+
+  /* Quick actions */
+  .qa-row{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px;}
+  .qa{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 6px;
+    text-align:center; font-size:10.5px; font-weight:700; color:var(--canopy-deep);
+  }
+  .qa-ic{width:34px;height:34px;border-radius:10px;background:var(--sprout-soft); margin:0 auto 6px; display:flex;align-items:center;justify-content:center; color:var(--canopy);}
+
+  /* ---------- Nursery Map ---------- */
+  .map-toolbar{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:2px 0 4px;}
+  .map-toolbar::-webkit-scrollbar{display:none;}
+  .filter-pill{
+    flex:0 0 auto; padding:6px 12px; border-radius:100px; font-size:11.5px; font-weight:700;
+    border:1.4px solid var(--line); color:var(--canopy-deep); background:var(--card);
+    display:flex; align-items:center; gap:6px;
+  }
+  .filter-pill .sw{width:8px;height:8px;border-radius:2px;}
+  .filter-pill.active{background:var(--canopy-deep); border-color:var(--canopy-deep); color:#fff;}
+
+  .site-card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; margin-top:14px;}
+  .site-head{display:flex; justify-content:space-between; align-items:center;}
+  .site-name{font-family:var(--display); font-weight:600; font-size:15px;}
+  .site-occ{font-size:11px; color:var(--mist); font-family:var(--mono);}
+  .occ-bar{height:5px; border-radius:3px; background:var(--line); margin:8px 0 14px; overflow:hidden;}
+  .occ-fill{height:100%; background:var(--sprout); border-radius:3px;}
+
+  .block-grid{display:grid; grid-template-columns:repeat(6,1fr); gap:6px;}
+  .block{
+    aspect-ratio:1; border-radius:7px; position:relative;
+    display:flex; align-items:flex-end; justify-content:flex-end; padding:3px;
+  }
+  .block span{font-size:7px; color:rgba(0,0,0,0.35); font-family:var(--mono);}
+  .block.ready{background:var(--sprout);}
+  .block.grow{background:#C7E2A6;}
+  .block.review{background:var(--amber); opacity:0.85;}
+  .block.quarantine{background:var(--clay); opacity:0.8;}
+  .block.empty{background:var(--line);}
+
+  .legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;}
+  .legend-item{display:flex; align-items:center; gap:5px; font-size:10.5px; color:var(--mist); font-weight:600;}
+  .legend-sw{width:9px;height:9px;border-radius:3px;}
+
+  /* ---------- Stock list ---------- */
+  .stock-item{
+    display:flex; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:15px;
+    padding:12px; margin-bottom:10px; align-items:center;
+  }
+  .stock-thumb{
+    width:46px;height:46px;border-radius:11px; background:var(--sprout-soft); flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center; color:var(--canopy);
+  }
+  .stock-info{flex:1; min-width:0;}
+  .stock-title{font-size:13.5px; font-weight:700; color:var(--soil-ink);}
+  .stock-meta{font-size:11px; color:var(--mist); font-family:var(--mono); margin-top:2px;}
+  .status-badge{font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; padding:4px 8px; border-radius:100px; flex:0 0 auto;}
+  .status-badge.avail{background:var(--sprout-soft); color:#3C7A2E;}
+  .status-badge.reserved{background:#FCEFD9; color:#9C6A16;}
+  .status-badge.quarantine{background:#F8DFD8; color:#A73F26;}
+  .aging-bar{height:4px; border-radius:2px; background:var(--line); margin-top:7px; overflow:hidden; width:100%;}
+  .aging-fill{height:100%; border-radius:2px;}
+
+  /* ---------- CRM pipeline ---------- */
+  .pipeline-scroll{display:flex; gap:10px; overflow-x:auto; margin-top:12px; padding-bottom:6px; scrollbar-width:none;}
+  .pipeline-scroll::-webkit-scrollbar{display:none;}
+  .pipe-col{flex:0 0 152px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px;}
+  .pipe-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;}
+  .pipe-name{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.3px; color:var(--canopy-deep);}
+  .pipe-count{font-size:10px; background:var(--sprout-soft); color:var(--canopy); font-weight:800; padding:2px 6px; border-radius:100px;}
+  .lead-card{background:var(--field); border-radius:10px; padding:8px 9px; margin-bottom:7px; border:1px solid var(--line);}
+  .lead-card b{font-size:11.5px; display:block;}
+  .lead-card small{font-size:10px; color:var(--mist); font-family:var(--mono);}
+
+  .customer-row{display:flex; align-items:center; gap:11px; padding:11px 4px; border-bottom:1px solid var(--line);}
+  .customer-row:last-child{border-bottom:none;}
+  .avatar{width:38px;height:38px;border-radius:11px; background:var(--canopy-deep); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; font-family:var(--display); flex:0 0 auto;}
+  .customer-name{font-size:13px; font-weight:700;}
+  .customer-sub{font-size:11px; color:var(--mist); margin-top:1px;}
+
+  .search-bar{
+    display:flex; align-items:center; gap:9px; background:var(--card); border:1.4px solid var(--line);
+    border-radius:100px; padding:11px 15px; margin-top:4px;
+  }
+  .search-bar input{border:none; outline:none; background:transparent; font-family:var(--body); font-size:13px; flex:1; color:var(--soil-ink);}
+  .search-bar input::placeholder{color:var(--mist);}
+
+  /* More menu */
+  .menu-list{background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-top:12px;}
+  .menu-row{display:flex; align-items:center; gap:12px; padding:14px 15px; border-bottom:1px solid var(--line); font-size:13.5px; font-weight:600;}
+  .menu-row:last-child{border-bottom:none;}
+  .menu-ic{width:32px;height:32px;border-radius:9px; background:var(--sprout-soft); display:flex;align-items:center;justify-content:center; color:var(--canopy); flex:0 0 auto;}
+  .menu-arrow{margin-left:auto; color:var(--mist);}
+
+  /* ---------- Bottom nav ---------- */
+  .navbar{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:430px; background:#fff; border-top:1px solid var(--line);
+    display:flex; justify-content:space-around; padding:9px 4px calc(9px + env(safe-area-inset-bottom));
+    z-index:50; box-shadow:0 -6px 18px rgba(0,0,0,0.05);
+  }
+  .nav-item{
+    display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--mist);
+    font-size:9.5px; font-weight:700; padding:4px 10px; border-radius:12px; min-width:56px;
+  }
+  .nav-item svg{width:20px; height:20px;}
+  .nav-item.active{color:var(--canopy);}
+  .nav-item.active .nav-ic{background:var(--sprout-soft); border-radius:10px;}
+  .nav-ic{padding:4px 12px;}
+
+  /* ---------- Bottom sheet ---------- */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(20,30,20,0.45); z-index:60; opacity:0; pointer-events:none;
+    transition:opacity .22s ease; display:flex; justify-content:center;
+  }
+  .sheet-backdrop.show{opacity:1; pointer-events:auto;}
+  .sheet{
+    position:absolute; bottom:0; width:100%; max-width:430px; background:#fff; border-radius:22px 22px 0 0;
+    padding:10px 20px calc(22px + env(safe-area-inset-bottom)); transform:translateY(100%);
+    transition:transform .28s cubic-bezier(.22,.9,.3,1); max-height:82vh; overflow-y:auto;
+  }
+  .sheet-backdrop.show .sheet{transform:translateY(0);}
+  .sheet-handle{width:38px;height:4px;background:var(--line); border-radius:3px; margin:6px auto 14px;}
+  .sheet-header{display:flex; justify-content:space-between; align-items:flex-start;}
+  .sheet-title{font-family:var(--display); font-size:19px; font-weight:600; color:var(--canopy-deep);}
+  .sheet-code{font-family:var(--mono); font-size:11px; color:var(--mist); margin-top:2px;}
+  .sheet-status{font-size:10px; font-weight:800; padding:5px 10px; border-radius:100px; text-transform:uppercase;}
+  .sheet-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px;}
+  .sheet-stat{background:var(--field); border-radius:12px; padding:11px 12px;}
+  .sheet-stat b{display:block; font-family:var(--display); font-size:18px; color:var(--canopy-deep);}
+  .sheet-stat span{font-size:10.5px; color:var(--mist); font-weight:600; text-transform:uppercase; letter-spacing:0.3px;}
+  .sheet-actions{display:flex; gap:9px; margin-top:18px;}
+  .btn{flex:1; text-align:center; padding:13px; border-radius:13px; font-weight:700; font-size:13px;}
+  .btn-primary{background:var(--canopy); color:#fff;}
+  .btn-ghost{background:var(--field); color:var(--canopy-deep); border:1.4px solid var(--line);}
+
+  .stage-track{margin-top:16px;}
+  .stage-track .row{display:flex; align-items:center; gap:10px; margin-bottom:2px;}
+  .stage-dot{width:9px;height:9px;border-radius:50%; background:var(--sprout); flex:0 0 auto;}
+  .stage-dot.pending{background:var(--line);}
+  .stage-line{width:1.4px; height:20px; background:var(--line); margin-left:3.8px;}
+  .stage-text b{font-size:12.5px;}
+  .stage-text small{display:block; font-size:10.5px; color:var(--mist); font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="device">
+
+  <!-- ===== Header ===== -->
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div>
+          <div class="brand-name">Canopy</div>
+          <div class="brand-sub">Nursery Ops · Group</div>
+        </div>
+      </div>
+      <div class="bell">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      </div>
+    </div>
+    <div class="company-switch" id="companySwitch">
+      <div class="chip active" data-c="Group">Group View</div>
+      <div class="chip" data-c="A">Company A</div>
+      <div class="chip" data-c="B">Company B</div>
+      <div class="chip" data-c="C">Company C</div>
+    </div>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <div class="screen active" id="screen-home">
+    <div class="search-bar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7C9284" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Search batches, customers, orders…"></div>
+
+    <div class="section-title">Today at a glance <span class="eyebrow">Live</span></div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Ready Stock</div><div class="kpi-value">18,420</div><div class="kpi-delta up">▲ 3.2% aging cleared</div></div>
+      <div class="kpi-card"><div class="kpi-label">Open Orders</div><div class="kpi-value">126</div><div class="kpi-delta warn">7 awaiting credit hold</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active Batches</div><div class="kpi-value">342</div><div class="kpi-delta up">▲ 12 new this week</div></div>
+      <div class="kpi-card"><div class="kpi-label">Deliveries Today</div><div class="kpi-value">9</div><div class="kpi-delta warn">2 pending POD</div></div>
+    </div>
+
+    <div class="section-title">Needs attention</div>
+    <div class="alert-card"><div class="alert-dot clay"></div><div class="alert-body"><b>Batch A-OP-2544 — Quality Review</b><p>Conditional result on 2 criteria. Ready-for-sale is on hold pending re-inspection.</p></div></div>
+    <div class="alert-card"><div class="alert-dot amber"></div><div class="alert-body"><b>Vehicle WKA 2291 — document expiring</b><p>Road tax expires in 4 days. Assignment will be blocked after expiry.</p></div></div>
+    <div class="alert-card"><div class="alert-dot green"></div><div class="alert-body"><b>Company B settlement ready</b><p>Intercompany reference IC-0388 confirmed by receiving — ready for finance settlement.</p></div></div>
+
+    <div class="section-title">Quick actions</div>
+    <div class="qa-row">
+      <div class="qa"><div class="qa-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>New Batch</div>
+      <div class="qa"><div class="qa-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 2v4M16 2v4M4 10h16"/></svg></div>Scan QR</div>
+      <div class="qa"><div class="qa-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div>Record Loss</div>
+      <div class="qa"><div class="qa-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></div>New Lead</div>
+    </div>
+  </div>
+
+  <!-- ===== NURSERY MAP ===== -->
+  <div class="screen" id="screen-map">
+    <div class="section-title" style="margin-top:4px;">Nursery &amp; stock layout <span class="eyebrow">Tap any block</span></div>
+    <div class="map-toolbar">
+      <div class="filter-pill active">All Sites</div>
+      <div class="filter-pill"><span class="sw" style="background:var(--sprout)"></span>Ready</div>
+      <div class="filter-pill"><span class="sw" style="background:#C7E2A6"></span>Growing</div>
+      <div class="filter-pill"><span class="sw" style="background:var(--amber)"></span>Review</div>
+      <div class="filter-pill"><span class="sw" style="background:var(--clay)"></span>Quarantine</div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-head"><div class="site-name">Site 1 — Kluang Nursery</div><div class="site-occ">84% occupied</div></div>
+      <div class="occ-bar"><div class="occ-fill" style="width:84%"></div></div>
+      <div class="block-grid" id="grid1"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-sw" style="background:var(--sprout)"></div>Ready-for-sale</div>
+        <div class="legend-item"><div class="legend-sw" style="background:#C7E2A6"></div>Growing</div>
+        <div class="legend-item"><div class="legend-sw" style="background:var(--amber)"></div>QC Review</div>
+        <div class="legend-item"><div class="legend-sw" style="background:var(--clay)"></div>Quarantine</div>
+        <div class="legend-item"><div class="legend-sw" style="background:var(--line)"></div>Empty</div>
+      </div>
+    </div>
+
+    <div class="site-card">
+      <div class="site-head"><div class="site-name">Site 2 — Bahau Nursery</div><div class="site-occ">61% occupied</div></div>
+      <div class="occ-bar"><div class="occ-fill" style="width:61%"></div></div>
+      <div class="block-grid" id="grid2"></div>
+    </div>
+  </div>
+
+  <!-- ===== STOCK ===== -->
+  <div class="screen" id="screen-stock">
+    <div class="search-bar" style="margin-top:4px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7C9284" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Search inventory batch…"></div>
+    <div class="section-title">Ready stock <span class="eyebrow">By aging</span></div>
+
+    <div class="stock-item" onclick="openSheet()">
+      <div class="stock-thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12C12 12 5 12 5 5c7 0 7 7 7 7zM12 12c0 0 7 0 7-7-7 0-7 7-7 7z"/></svg></div>
+      <div class="stock-info">
+        <div class="stock-title">OP Compact · 8 months</div>
+        <div class="stock-meta">BATCH A-OP-2601 · 2,340 units</div>
+        <div class="aging-bar"><div class="aging-fill" style="width:35%; background:var(--sprout);"></div></div>
+      </div>
+      <div class="status-badge avail">Available</div>
+    </div>
+    <div class="stock-item" onclick="openSheet()">
+      <div class="stock-thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12C12 12 5 12 5 5c7 0 7 7 7 7zM12 12c0 0 7 0 7-7-7 0-7 7-7 7z"/></svg></div>
+      <div class="stock-info">
+        <div class="stock-title">OP Standard · 10 months</div>
+        <div class="stock-meta">BATCH B-OP-1188 · 980 units</div>
+        <div class="aging-bar"><div class="aging-fill" style="width:72%; background:var(--amber);"></div></div>
+      </div>
+      <div class="status-badge reserved">Reserved</div>
+    </div>
+    <div class="stock-item" onclick="openSheet()">
+      <div class="stock-thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12C12 12 5 12 5 5c7 0 7 7 7 7zM12 12c0 0 7 0 7-7-7 0-7 7-7 7z"/></svg></div>
+      <div class="stock-info">
+        <div class="stock-title">OP Premium · 12 months</div>
+        <div class="stock-meta">BATCH A-OP-2412 · 410 units</div>
+        <div class="aging-bar"><div class="aging-fill" style="width:91%; background:var(--clay);"></div></div>
+      </div>
+      <div class="status-badge quarantine">Quarantine</div>
+    </div>
+
+    <div class="section-title">Reorder alerts</div>
+    <div class="alert-card"><div class="alert-dot amber"></div><div class="alert-body"><b>NPK Fertiliser 15-15-15</b><p>Below reorder point — 2 bags left, preferred supplier: AgriChem Sdn Bhd.</p></div></div>
+  </div>
+
+  <!-- ===== CRM ===== -->
+  <div class="screen" id="screen-crm">
+    <div class="search-bar" style="margin-top:4px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7C9284" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Search customers or leads…"></div>
+
+    <div class="section-title">Pipeline <span class="eyebrow">Swipe →</span></div>
+    <div class="pipeline-scroll">
+      <div class="pipe-col"><div class="pipe-head"><div class="pipe-name">New</div><div class="pipe-count">6</div></div>
+        <div class="lead-card"><b>Ladang Sri Jaya</b><small>2.5k units · MYR 42k</small></div>
+        <div class="lead-card"><b>Kebun Emas Sdn Bhd</b><small>800 units · MYR 14k</small></div>
+      </div>
+      <div class="pipe-col"><div class="pipe-head"><div class="pipe-name">Contacted</div><div class="pipe-count">4</div></div>
+        <div class="lead-card"><b>Hasil Bumi Plantations</b><small>Follow-up · 2 days</small></div>
+      </div>
+      <div class="pipe-col"><div class="pipe-head"><div class="pipe-name">Quotation</div><div class="pipe-count">3</div></div>
+        <div class="lead-card"><b>Tuan Haji Rahman</b><small>QT-0092 · Pending reply</small></div>
+      </div>
+      <div class="pipe-col"><div class="pipe-head"><div class="pipe-name">Won</div><div class="pipe-count">11</div></div>
+        <div class="lead-card"><b>Perkasa Estates</b><small>Converted · SO-2211</small></div>
+      </div>
+    </div>
+
+    <div class="section-title">Customers <span class="see-all">View all</span></div>
+    <div class="menu-list" style="padding:4px 12px;">
+      <div class="customer-row"><div class="avatar">LS</div><div><div class="customer-name">Ladang Sri Jaya</div><div class="customer-sub">Johor · Credit limit 80% used</div></div></div>
+      <div class="customer-row"><div class="avatar">HB</div><div><div class="customer-name">Hasil Bumi Plantations</div><div class="customer-sub">Negeri Sembilan · 3 open orders</div></div></div>
+      <div class="customer-row"><div class="avatar">PE</div><div><div class="customer-name">Perkasa Estates</div><div class="customer-sub">Pahang · On time payer</div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== MORE ===== -->
+  <div class="screen" id="screen-more">
+    <div class="section-title" style="margin-top:4px;">Operations</div>
+    <div class="menu-list">
+      <div class="menu-row"><div class="menu-ic">🚚</div>Logistics &amp; Delivery<span class="menu-arrow">›</span></div>
+      <div class="menu-row"><div class="menu-ic">🧾</div>Sales Orders &amp; Payments<span class="menu-arrow">›</span></div>
+      <div class="menu-row"><div class="menu-ic">🔁</div>Intercompany Settlement<span class="menu-arrow">›</span></div>
+      <div class="menu-row"><div class="menu-ic">🚛</div>Vehicles &amp; Drivers<span class="menu-arrow">›</span></div>
+      <div class="menu-row"><div class="menu-ic">💰</div>Commission<span class="menu-arrow">›</span></div>
+      <div class="menu-row"><div class="menu-ic">📊</div>Reports &amp; Dashboards<span class="menu-arrow">›</span></div>
+    </div>
+    <div class="section-title">Account</div>
+    <div class="menu-list">
+      <div class="menu-row"><div class="menu-ic">👤</div>Users &amp; Roles<span class="menu-arrow">›</span></div>
+      <div class="menu-row"><div class="menu-ic">🗂️</div>Documents<span class="menu-arrow">›</span></div>
+      <div class="menu-row"><div class="menu-ic">⚙️</div>Company Settings<span class="menu-arrow">›</span></div>
+    </div>
+  </div>
+
+  <!-- ===== Bottom Nav ===== -->
+  <div class="navbar">
+    <div class="nav-item active" data-s="home"><div class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7M5 10v9h14v-9"/></svg></div>Home</div>
+    <div class="nav-item" data-s="map"><div class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3v15M15 6v15M4 6l5-3 6 3 5-3v15l-5 3-6-3-5 3z"/></svg></div>Map</div>
+    <div class="nav-item" data-s="stock"><div class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8L12 3 3 8l9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></div>Stock</div>
+    <div class="nav-item" data-s="crm"><div class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>CRM</div>
+    <div class="nav-item" data-s="more"><div class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></div>More</div>
+  </div>
+
+  <!-- ===== Bottom Sheet ===== -->
+  <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeSheet(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div><div class="sheet-title">Block C-14</div><div class="sheet-code">BATCH A-OP-2601 · OP Compact</div></div>
+        <div class="sheet-status" style="background:var(--sprout-soft); color:#3C7A2E;">Ready</div>
+      </div>
+      <div class="sheet-grid">
+        <div class="sheet-stat"><b>2,340</b><span>Current qty</span></div>
+        <div class="sheet-stat"><b>96.4%</b><span>Survival rate</span></div>
+        <div class="sheet-stat"><b>8 mo</b><span>Age</span></div>
+        <div class="sheet-stat"><b>RM 4.80</b><span>Cost / tree</span></div>
+      </div>
+      <div class="stage-track">
+        <div class="row"><div class="stage-dot"></div><div class="stage-text"><b>Seeding</b><small>12 Jan 2026</small></div></div>
+        <div class="stage-line"></div>
+        <div class="row"><div class="stage-dot"></div><div class="stage-text"><b>Transplant</b><small>04 Mar 2026</small></div></div>
+        <div class="stage-line"></div>
+        <div class="row"><div class="stage-dot"></div><div class="stage-text"><b>Quality Inspection — PASS</b><small>18 Aug 2026</small></div></div>
+        <div class="stage-line"></div>
+        <div class="row"><div class="stage-dot pending"></div><div class="stage-text" style="color:var(--mist);"><b>Dispatch</b><small>Not started</small></div></div>
+      </div>
+      <div class="sheet-actions">
+        <div class="btn btn-ghost">View Full Batch</div>
+        <div class="btn btn-primary">Reserve Stock</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Nav switching
+  document.querySelectorAll('.nav-item').forEach(item=>{
+    item.addEventListener('click', ()=>{
+      document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById('screen-'+item.dataset.s).classList.add('active');
+    });
+  });
+
+  // Company switch
+  document.querySelectorAll('.chip').forEach(c=>{
+    c.addEventListener('click', ()=>{
+      document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+    });
+  });
+
+  // Build nursery block grids
+  function buildGrid(id, count, seed){
+    const el = document.getElementById(id);
+    const states = ['ready','ready','grow','grow','grow','review','quarantine','empty'];
+    let html='';
+    for(let i=0;i<count;i++){
+      const s = states[(i*seed+ (i%7))%states.length];
+      html += `<div class="block ${s}" onclick="openSheet()"><span>C${i+1}</span></div>`;
+    }
+    el.innerHTML = html;
+  }
+  buildGrid('grid1', 30, 3);
+  buildGrid('grid2', 24, 5);
+
+  // Bottom sheet
+  function openSheet(){ document.getElementById('sheetBackdrop').classList.add('show'); }
+  function closeSheet(e){ document.getElementById('sheetBackdrop').classList.remove('show'); }
+</script>
+</body>
+</html>
